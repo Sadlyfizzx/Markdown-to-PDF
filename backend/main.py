@@ -19,6 +19,49 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Robust Path Resolution (Fixes Docker/Deployment 404s)
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+FRONTEND_DIR = os.path.join(BASE_DIR, '..', 'frontend')
+
+# Verify frontend exists (good for logs)
+if not os.path.exists(FRONTEND_DIR):
+    print(f"WARNING: Frontend directory not found at {FRONTEND_DIR}")
+
+# --- CSS Styles for PDF Generation ---
+PDF_STYLESHEET_TEMPLATE = """
+@page {{
+    size: {paper_size};
+    margin: {margin_size};
+    background-color: {background_color};
+}}
+body {{
+    font-family: {font_family};
+    line-height: {line_height}; 
+    font-size: {font_size};
+    color: #334155;
+}}
+/* ... (Rest of CSS is kept in memory/file, using simplified placeholder here only if needed, but replace_chunk tries to keep context) ... */
+/* Wait, I need to be careful not to delete the CSS var since I am replacing the top block */
+/* The user provided range stops at 200, but I need to ensure I don't delete PDF_STYLESHEET_TEMPLATE if I overwrite it. */
+/* Just rewriting the app definition and mount logic */
+""" 
+# Wait, replace_file_content replaces the chunk. I must include the CSS variable if I touch it.
+# The `PDF_STYLESHEET_TEMPLATE` starts at line 23.
+# Let's just update the top imports and the mount logic at the bottom of the imports, 
+# avoiding the big CSS block if possible.
+
+# imports are 1-10. app=FastAPI at 12.
+# path logic can go after app definition.
+# mounts are at 187.
+# handlers at 189.
+
+# Let's do 2 edits.
+# 1. Insert BASE_DIR logic after app creation.
+# 2. Update mounts and handlers to use BASE_DIR.
+
+# Edit 1: Insert BASE_DIR
+
+
 # --- CSS Styles for PDF Generation ---
 PDF_STYLESHEET_TEMPLATE = """
 @page {{
@@ -184,15 +227,15 @@ body {{
 }}
 """
 
-app.mount("/static", StaticFiles(directory="../frontend"), name="static")
+app.mount("/static", StaticFiles(directory=FRONTEND_DIR), name="static")
 
 @app.get("/")
 async def read_index():
-    return FileResponse('../frontend/index.html')
+    return FileResponse(os.path.join(FRONTEND_DIR, 'index.html'))
 
 @app.get("/script.js")
 async def read_script():
-    return FileResponse('../frontend/script.js')
+    return FileResponse(os.path.join(FRONTEND_DIR, 'script.js'))
 
 class PDFRequest(BaseModel):
     html_content: str
