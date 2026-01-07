@@ -1,5 +1,5 @@
-# Use official Python runtime
-FROM python:3.10-slim
+# Use official Python runtime (Pinned to Debian 12 Bookworm for stable apt packages)
+FROM python:3.11-slim-bookworm
 
 # Install WeasyPrint system dependencies (CRITICAL for PDF generation)
 # Pango, Cairo, GDK-Pixbuf are required by WeasyPrint
