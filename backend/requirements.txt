@@ -1,0 +1,6 @@
+fastapi
+uvicorn
+weasyprint
+python-multipart
+jinja2
+beautifulsoup4
